@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="OfferTrust — Transparent and Verified Recruitment Offer Portal with Cryptographic Verification, Granular Consent, and AI Fraud Detection">
+  <title>OfferTrust — Transparent & Verified Recruitment Offer Portal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Screen Reader Live Region for WCAG 2.1 AA Compliance -->
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Main App Header -->
+  <header class="app-header" role="banner">
+    <div class="header-inner container">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🛡️</div>
+        <div>
+          <h1 class="brand-title">OfferTrust</h1>
+          <span class="brand-tagline">Verified Recruitment Offer Portal</span>
+        </div>
+      </div>
+
+      <!-- Quick Action Controls -->
+      <div class="header-actions">
+        <!-- Active Candidate Switcher -->
+        <div class="candidate-selector-wrapper">
+          <label for="select-candidate" class="sr-only">Switch Active Candidate</label>
+          <select id="select-candidate" class="form-select form-select-sm" title="Switch Demo Candidate Account">
+            <option value="vishwajeet@university.edu" selected>👤 Vishwajeet Kumar (2 Offers)</option>
+            <option value="ananya.s@university.edu">👤 Ananya Sharma (1 Offer)</option>
+            <option value="rohit.v@techcampus.in">👤 Rohit Verma (Dual Acceptance Trigger)</option>
+            <option value="priya.patel@engineering.ac.in">👤 Priya Patel (Suspicious Offer Alert)</option>
+          </select>
+        </div>
+
+        <!-- Ephemeral Key Vault Modal Button -->
+        <button type="button" class="btn btn-sm btn-outline header-btn" id="btn-open-key-vault" title="Ephemeral Memory Vault: Store Gemini API Key in volatile RAM">
+          <span aria-hidden="true">🔑</span> <span id="vault-status-text">RAM Vault</span>
+        </button>
+
+        <!-- Dark / Light Theme Toggle -->
+        <button type="button" class="btn btn-sm btn-icon" id="btn-theme-toggle" aria-label="Toggle Dark / Light Theme" title="Toggle Theme (🌓)">
+          🌓
+        </button>
+      </div>
+    </div>
+
+    <!-- Accessible Material 3 Roving Tab Navigation -->
+    <nav class="nav-tabs-wrapper container" role="navigation" aria-label="Portal Navigation">
+      <div class="tablist" role="tablist" aria-label="OfferTrust Portals">
+        <button type="button" role="tab" id="tab-btn-candidate" class="tab-item active" data-tab="candidate" aria-selected="true" aria-controls="tab-candidate" tabindex="0">
+          🎓 Candidate Portal & Consent
+        </button>
+        <button type="button" role="tab" id="tab-btn-hr" class="tab-item" data-tab="hr" aria-selected="false" aria-controls="tab-hr" tabindex="-1">
+          🏢 HR Issuer & Lookup
+        </button>
+        <button type="button" role="tab" id="tab-btn-verify" class="tab-item" data-tab="verify" aria-selected="false" aria-controls="tab-verify" tabindex="-1">
+          🛡️ Tamper Verifier
+        </button>
+        <button type="button" role="tab" id="tab-btn-placement" class="tab-item" data-tab="placement" aria-selected="false" aria-controls="tab-placement" tabindex="-1">
+          📊 Placement Dashboard
+        </button>
+        <button type="button" role="tab" id="tab-btn-blacklist" class="tab-item" data-tab="blacklist" aria-selected="false" aria-controls="tab-blacklist" tabindex="-1">
+          🚨 Fraud Blacklist
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Dual Acceptance & Urgent Collisions Alert Banner -->
+  <aside id="dual-collision-container" class="container" aria-label="Critical Verification Alerts"></aside>
+
+  <!-- Main Viewports -->
+  <main class="container main-content" id="main-content" role="main">
+    <!-- Module 1: Candidate Portal -->
+    <section id="tab-candidate" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-candidate" tabindex="0"></section>
+
+    <!-- Module 2: HR & Company Portal -->
+    <section id="tab-hr" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-hr" tabindex="0" hidden></section>
+
+    <!-- Module 3: Tamper Verifier -->
+    <section id="tab-verify" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-verify" tabindex="0" hidden></section>
+
+    <!-- Module 4: Placement Dashboard -->
+    <section id="tab-placement" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-placement" tabindex="0" hidden></section>
+
+    <!-- Module 5: Fraud Blacklist -->
+    <section id="tab-blacklist" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-blacklist" tabindex="0" hidden></section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <strong>OfferTrust</strong> &bull; PromptWars x Codex Monarch &bull; Hack2Skill 2026
+        <span class="text-muted">| WCAG 2.1 AA | Zero NPM Dependencies | Ephemeral RAM Vault</span>
+      </div>
+      <div class="footer-right">
+        <span>Engineered by <strong>Vishwajeet Kumar</strong></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal 1: AI Offer Analyst -->
+  <div class="modal-backdrop" id="modal-ai-audit" role="dialog" aria-modal="true" aria-labelledby="modal-ai-title" hidden>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-ai-title">🤖 OfferTrust AI Offer Auditor</h3>
+        <button type="button" class="btn-close" data-close-modal aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-ai-content"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Digital Audit Trail Inspector -->
+  <div class="modal-backdrop" id="modal-audit-trail" role="dialog" aria-modal="true" aria-labelledby="modal-audit-title" hidden>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-audit-title">📜 Immutable Cryptographic Audit Trail</h3>
+        <button type="button" class="btn-close" data-close-modal aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-audit-content"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Ephemeral Memory Key Vault -->
+  <div class="modal-backdrop" id="modal-api-key" role="dialog" aria-modal="true" aria-labelledby="modal-vault-title" hidden>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-vault-title">🔑 Zero-Persistence Ephemeral Memory Vault</h3>
+        <button type="button" class="btn-close" data-close-modal aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-info">
+          <strong>Security Guarantee:</strong> Your Google Gemini API Key is held strictly in volatile RAM (<code>MEMORY_VAULT</code>) for the current browser session. It is <strong>NEVER</strong> written to <code>localStorage</code>, <code>sessionStorage</code>, cookies, or remote servers.
+        </div>
+        <form id="vault-key-form">
+          <div class="form-group">
+            <label for="input-gemini-key">Google Gemini API Key (Optional)</label>
+            <input type="password" id="input-gemini-key" class="form-control" placeholder="AIzaSy..." autocomplete="off" />
+            <small class="text-muted">If omitted, OfferTrust seamlessly runs the Instant Deterministic Offline Heuristic Engine with 0 ms latency.</small>
+          </div>
+          <div class="form-row">
+            <button type="submit" class="btn btn-primary">Save to RAM Vault</button>
+            <button type="button" class="btn btn-danger-outline" id="btn-clear-key">Clear Memory</button>
+          </div>
+        </form>
+        <div id="vault-feedback" class="feedback-area" aria-live="polite"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Fraud Evidence Reporter -->
+  <div class="modal-backdrop" id="modal-report-fraud" role="dialog" aria-modal="true" aria-labelledby="modal-report-title" hidden>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-report-title">🚨 File Fraud Evidence Report</h3>
+        <button type="button" class="btn-close" data-close-modal aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-report-fraud">
+          <div class="form-group">
+            <label for="report-entity">Reported Entity / Company Name</label>
+            <input type="text" id="report-entity" class="form-control" placeholder="e.g. Apex Global Tech Solutions" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-6">
+              <label for="report-email">Suspect HR Email / Contact</label>
+              <input type="email" id="report-email" class="form-control" placeholder="hr@gmail.com" required />
+            </div>
+            <div class="form-group col-6">
+              <label for="report-domain">Claimed Corporate Website</label>
+              <input type="text" id="report-domain" class="form-control" placeholder="apextech.fake" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="report-reason">Violation Category</label>
+            <select id="report-reason" class="form-select" required>
+              <option value="FORGED_LETTER_AND_ARITHMETIC_FRAUD">Forged Letterhead & Arithmetic Inconsistency</option>
+              <option value="BOND_EXTORTION_GHOST_OFFER">Predatory Bond Extortion / Degree Confiscation</option>
+              <option value="DOMAIN_SPOOF_INFLATED_TITLE">Domain Spoofing / Unregistered MCA Entity</option>
+              <option value="DUAL_OFFER_MANIPULATION">CTC Inflation & Tampered Digital Token</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="report-title">Issue Headline</label>
+            <input type="text" id="report-title" class="form-control" placeholder="Brief summary of fraud attempt" required />
+          </div>
+
+          <div class="form-group">
+            <label for="report-evidence">Evidence Snippet / Discrepancy Details</label>
+            <textarea id="report-evidence" rows="4" class="form-control" placeholder="Paste discrepancies, email headers, or bond clauses..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-danger btn-block">Submit to Due-Process Investigation Queue</button>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Application Entry Script -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>

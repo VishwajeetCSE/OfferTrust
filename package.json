@@ -1,0 +1,22 @@
+{
+  "name": "offertrust-portal",
+  "version": "1.0.0",
+  "description": "OfferTrust — Transparent and Verified Recruitment Offer Portal with Cryptographic Verification, Granular Consent, and AI Fraud Detection",
+  "type": "module",
+  "scripts": {
+    "test": "node test.js",
+    "lint": "node scripts/lint.js",
+    "start": "npx serve ."
+  },
+  "keywords": [
+    "recruitment",
+    "offer-verification",
+    "sha-256",
+    "anti-fraud",
+    "wcag-2.1-aa",
+    "hack2skill",
+    "zero-dependency"
+  ],
+  "author": "Vishwajeet Kumar",
+  "license": "MIT"
+}
