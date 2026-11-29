@@ -14,6 +14,7 @@ import {
   EventListenerRegistry,
   validateCTCArithmetic,
   detectDuplicateJoining,
+  detectDuplicateSubmissions,
   parseRawOfferLetter,
   createVerifiableOffer,
   verifyOfferIntegrity,
@@ -221,6 +222,16 @@ async function runAllTests() {
       ];
       const collisions = detectDuplicateJoining(candidateOffers);
       assertEqual(collisions.length, 0, 'Declined offers must not trigger collisions');
+    });
+
+    await it('Detects duplicate offer letter submissions across different accounts', () => {
+      const offers = [
+        { id: 'OT-1', company: 'Razorpay', role: 'sde-1', totalCTC: 1800000, joiningDate: '2027-01-15', candidateEmail: 'a@uni.edu' },
+        { id: 'OT-2', company: 'Razorpay', role: 'sde-1', totalCTC: 1800000, joiningDate: '2027-01-15', candidateEmail: 'b@uni.edu' }
+      ];
+      const dupes = detectDuplicateSubmissions(offers);
+      assertEqual(dupes.length, 1, 'Should detect 1 cross-account duplicate');
+      assertEqual(dupes[0].type, 'DUPLICATE_SUBMISSION_ACROSS_ACCOUNTS');
     });
   });
 

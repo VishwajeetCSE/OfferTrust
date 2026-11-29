@@ -139,7 +139,11 @@ export function renderCandidatePortal(offers, activeEmail, container, candidate)
 
       <form id="offer-ingest-form" class="ingest-form">
         <div class="form-group">
-          <label for="offer-raw-text">Paste Offer Letter Text, Email, or JSON</label>
+          <label for="offer-file-upload">Upload Offer Letter (.txt, .json, .pdf)</label>
+          <input type="file" id="offer-file-upload" class="form-control" accept=".txt,.json,.pdf" />
+        </div>
+        <div class="form-group">
+          <label for="offer-raw-text">Or Paste Offer Letter Text, Email, or JSON</label>
           <textarea id="offer-raw-text" rows="5" class="form-control" placeholder="Company: Microsoft India&#10;Designation: Software Development Engineer - I&#10;Candidate: vishwajeet@university.edu&#10;Total CTC: 24,00,000 LPA&#10;Fixed Salary: 20,00,000 LPA&#10;Variable Bonus: 4,00,000 LPA&#10;Joining Date: 2027-02-01"></textarea>
         </div>
 
@@ -486,8 +490,15 @@ export function renderPlacementDashboard(offers, candidates, container) {
       <div class="charts-row">
         <section class="section-card chart-card">
           <div class="section-title-row">
-            <h3>📊 Compensation Distribution (SDE-1)</h3>
-            <span class="badge badge-subtle">HTML5 Canvas Graphics</span>
+            <h3>📊 Compensation Distribution</h3>
+            <select id="benchmark-role-select" class="form-select form-select-sm" aria-label="Select role for compensation chart" style="width:auto;">
+              <option value="sde-1" selected>SDE-1</option>
+              <option value="sde-2">SDE-2</option>
+              <option value="data-analyst">Data Analyst</option>
+              <option value="product-manager">Product Manager</option>
+              <option value="devops-engineer">DevOps Engineer</option>
+              <option value="aiml-engineer">AI/ML Engineer</option>
+            </select>
           </div>
           <p class="text-muted">Real-time salary frequency distribution across verified offers.</p>
           <div class="canvas-wrapper">

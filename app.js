@@ -10,6 +10,8 @@ import {
   VERIFIED_EMPLOYERS,
   INITIAL_BLACKLIST_ENTRIES,
   MEMORY_VAULT,
+  setSanitizedHTML,
+  escapeHTML,
   eventRegistry,
   dom,
   setupRovingTabindex,
@@ -21,10 +23,13 @@ import {
   renderVerificationPortal,
   renderVerificationResult,
   renderPlacementDashboard,
+  renderCompensationChart,
   renderBlacklistPortal,
   renderDualAcceptanceWarnings,
   renderAiAuditModalContent,
   detectDuplicateJoining,
+  detectDuplicateSubmissions,
+  getSalaryDistributionBins,
   parseRawOfferLetter,
   createVerifiableOffer,
   verifyOfferIntegrity,
@@ -135,11 +140,14 @@ class OfferTrustApp {
     const container = dom.get('dual-collision-container');
     if (!container) return;
 
-    // Check collisions across current candidate's accepted/joined offers
+    // Check collisions across current candidate's accepted/joined offers + cross-account duplicates
     const candidateOffers = this.offers.filter(
       o => o.candidateEmail?.toLowerCase() === this.activeCandidateEmail.toLowerCase()
     );
-    const collisions = detectDuplicateJoining(candidateOffers);
+    const collisions = [
+      ...detectDuplicateJoining(candidateOffers),
+      ...detectDuplicateSubmissions(this.offers)
+    ];
     renderDualAcceptanceWarnings(collisions, container);
   }
 
@@ -209,6 +217,21 @@ Service Agreement: 36 months bond`;
       });
     }
 
+    // File Upload (.txt, .json, .pdf)
+    const fileInput = document.getElementById('offer-file-upload');
+    if (fileInput && textarea) {
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          textarea.value = typeof reader.result === 'string' ? reader.result : '';
+          announceToSR(`Loaded offer file ${file.name}`);
+        };
+        reader.readAsText(file);
+      });
+    }
+
     // Ingest Form Submit
     const form = dom.get('offer-ingest-form');
     if (form) {
@@ -218,26 +241,26 @@ Service Agreement: 36 months bond`;
         const feedback = dom.get('ingest-feedback');
 
         if (!text) {
-          if (feedback) feedback.innerHTML = `<div class="alert alert-danger">Please enter offer letter text or paste JSON.</div>`;
+          if (feedback) setSanitizedHTML(feedback, `<div class="alert alert-danger">Please enter offer letter text or paste JSON.</div>`);
           return;
         }
 
         const parsed = parseRawOfferLetter(text);
         if (parsed.error) {
-          if (feedback) feedback.innerHTML = `<div class="alert alert-danger">${parsed.error}</div>`;
+          if (feedback) setSanitizedHTML(feedback, `<div class="alert alert-danger">${escapeHTML(parsed.error)}</div>`);
           return;
         }
 
         // Check arithmetic
         if (!parsed.arithmetic.isValid) {
           if (feedback) {
-            feedback.innerHTML = `
+            setSanitizedHTML(feedback, `
               <div class="alert alert-danger">
                 <strong>⚠️ Arithmetic Inconsistency Flagged!</strong><br>
-                ${parsed.arithmetic.message}<br>
+                ${escapeHTML(parsed.arithmetic.message)}<br>
                 <small>Offer arithmetic must balance before it can be verified as genuine.</small>
               </div>
-            `;
+            `);
           }
           return;
         }
@@ -286,7 +309,7 @@ Service Agreement: 36 months bond`;
         // Arithmetic Check
         if (fixedSalary + variablePay !== totalCTC) {
           if (feedback) {
-            feedback.innerHTML = `<div class="alert alert-danger">Arithmetic Error: Fixed (₹${fixedSalary}) + Variable (₹${variablePay}) !== Total CTC (₹${totalCTC})</div>`;
+            setSanitizedHTML(feedback, `<div class="alert alert-danger">Arithmetic Error: Fixed (₹${escapeHTML(fixedSalary)}) + Variable (₹${escapeHTML(variablePay)}) !== Total CTC (₹${escapeHTML(totalCTC)})</div>`);
           }
           return;
         }
@@ -311,12 +334,12 @@ Service Agreement: 36 months bond`;
         this.refreshDualCollisions();
 
         if (feedback) {
-          feedback.innerHTML = `
+          setSanitizedHTML(feedback, `
             <div class="alert alert-success">
               ✅ <strong>Cryptographic Offer Issued Successfully!</strong><br>
-              Token ID: <code>${newOffer.id}</code> &bull; SHA-256 Tamper-Proof Fingerprint generated.
+              Token ID: <code>${escapeHTML(newOffer.id)}</code> &bull; SHA-256 Tamper-Proof Fingerprint generated.
             </div>
-          `;
+          `);
         }
 
         announceToSR(`Offer issued with verification token ${newOffer.id}`);
@@ -392,6 +415,16 @@ Service Agreement: 36 months bond`;
   renderPlacementTab() {
     const container = dom.get('tab-placement');
     renderPlacementDashboard(this.offers, this.candidates, container);
+    const roleSelect = document.getElementById('benchmark-role-select');
+    if (roleSelect) {
+      roleSelect.addEventListener('change', (e) => {
+        const canvas = document.getElementById('salary-dist-canvas');
+        if (canvas) {
+          const bins = getSalaryDistributionBins(e.target.value, this.offers);
+          renderCompensationChart(canvas, bins);
+        }
+      });
+    }
   }
 
   renderBlacklistTab() {
@@ -428,7 +461,7 @@ Service Agreement: 36 months bond`;
           MEMORY_VAULT.setApiKey(key);
           input.value = '';
           if (statusText) statusText.textContent = 'RAM Key Active 🟢';
-          if (feedback) feedback.innerHTML = `<div class="alert alert-success">✅ API Key saved in ephemeral RAM. Cleared automatically on tab close.</div>`;
+          if (feedback) setSanitizedHTML(feedback, `<div class="alert alert-success">✅ API Key saved in ephemeral RAM. Cleared automatically on tab close.</div>`);
           announceToSR('API Key saved to ephemeral memory vault.');
         }
       });
@@ -438,7 +471,7 @@ Service Agreement: 36 months bond`;
       btnClear.addEventListener('click', () => {
         MEMORY_VAULT.clearApiKey();
         if (statusText) statusText.textContent = 'RAM Vault';
-        if (feedback) feedback.innerHTML = `<div class="alert alert-info">Memory Vault cleared. Reverted to offline heuristic assistant.</div>`;
+        if (feedback) setSanitizedHTML(feedback, `<div class="alert alert-info">Memory Vault cleared. Reverted to offline heuristic assistant.</div>`);
         announceToSR('API Key removed from memory vault.');
       });
     }
@@ -558,21 +591,21 @@ Service Agreement: 36 months bond`;
 
     const listHtml = (offer.auditTrail || []).map(a => `
       <li class="audit-item">
-        <span class="audit-action"><strong>${a.action}</strong> &bull; ${a.actor}</span>
-        <span class="audit-time">${new Date(a.timestamp).toLocaleString()}</span>
-        <p class="audit-note">${a.note}</p>
+        <span class="audit-action"><strong>${escapeHTML(a.action)}</strong> &bull; ${escapeHTML(a.actor)}</span>
+        <span class="audit-time">${escapeHTML(new Date(a.timestamp).toLocaleString())}</span>
+        <p class="audit-note">${escapeHTML(a.note)}</p>
       </li>
     `).join('');
 
-    modalContent.innerHTML = `
+    setSanitizedHTML(modalContent, `
       <div class="audit-header-info">
-        <h4>Offer: ${offer.company} &bull; <code>${offer.id}</code></h4>
-        <p class="text-muted">Role: ${offer.roleTitle || offer.role} | Candidate: ${offer.candidateEmail}</p>
+        <h4>Offer: ${escapeHTML(offer.company)} &bull; <code>${escapeHTML(offer.id)}</code></h4>
+        <p class="text-muted">Role: ${escapeHTML(offer.roleTitle || offer.role)} | Candidate: ${escapeHTML(offer.candidateEmail)}</p>
       </div>
       <ul class="audit-trail-list">
         ${listHtml}
       </ul>
-    `;
+    `);
 
     this.openModal('modal-audit-trail');
   }
@@ -581,12 +614,12 @@ Service Agreement: 36 months bond`;
     const modalContent = dom.get('modal-ai-content');
     if (!modalContent) return;
 
-    modalContent.innerHTML = `
+    setSanitizedHTML(modalContent, `
       <div class="text-center p-4">
         <div class="spinner">⏳</div>
         <p>Running OfferTrust AI verification audit...</p>
       </div>
-    `;
+    `);
 
     this.openModal('modal-ai-audit');
 

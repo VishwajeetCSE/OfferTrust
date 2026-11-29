@@ -84,6 +84,42 @@ export function detectDuplicateJoining(candidateOffers) {
 }
 
 /**
+ * Detects duplicate offer letter submissions across different candidate accounts
+ * @param {Array<Object>} allOffers
+ * @returns {Array<Object>}
+ */
+export function detectDuplicateSubmissions(allOffers) {
+  if (!Array.isArray(allOffers) || allOffers.length < 2) return [];
+  const seen = new Map();
+  const duplicates = [];
+
+  for (const offer of allOffers) {
+    const key = [
+      (offer.company || '').trim().toLowerCase(),
+      (offer.role || '').trim().toLowerCase(),
+      Math.round(Number(offer.totalCTC || 0)),
+      (offer.joiningDate || '').trim()
+    ].join('|');
+
+    if (seen.has(key)) {
+      const first = seen.get(key);
+      if (first.candidateEmail?.toLowerCase() !== offer.candidateEmail?.toLowerCase()) {
+        duplicates.push({
+          type: 'DUPLICATE_SUBMISSION_ACROSS_ACCOUNTS',
+          severity: 'High',
+          offer1Id: first.id,
+          offer2Id: offer.id,
+          message: `Duplicate ${offer.company} offer letter (₹${(offer.totalCTC / 100000).toFixed(1)} LPA) submitted across multiple accounts (${first.candidateEmail} & ${offer.candidateEmail}).`
+        });
+      }
+    } else {
+      seen.set(key, offer);
+    }
+  }
+  return duplicates;
+}
+
+/**
  * Parses raw text from offer letter uploads or pasted text (.txt, .json, OCR extracts)
  * @param {string} rawText
  * @returns {Object} Extracted structured offer fields
